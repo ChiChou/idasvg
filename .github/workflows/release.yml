@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate plugin package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate metadata and Python syntax
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import py_compile
+          import tomllib
+
+          root = pathlib.Path.cwd()
+          manifest = json.loads((root / "ida-plugin.json").read_text())
+          project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+          plugin = manifest["plugin"]
+
+          assert manifest["IDAMetadataDescriptorVersion"] == 1
+          assert plugin["name"] == project["name"]
+          assert plugin["version"] == project["version"]
+          assert (root / plugin["entryPoint"]).is_file()
+          assert all(version.startswith("9.") for version in plugin["idaVersions"])
+
+          for path in [root / plugin["entryPoint"], *sorted((root / "idasvg_exporter").glob("*.py"))]:
+              py_compile.compile(str(path), doraise=True)
+          PY
+
+      - name: Build plugin zip
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            version="snapshot"
+          fi
+          package="idasvg-${version}"
+          mkdir -p "dist/${package}"
+          cp ida-plugin.json main.py pyproject.toml README.md LICENSE example.svg "dist/${package}/"
+          cp -R idasvg_exporter "dist/${package}/"
+          (cd "dist/${package}" && zip -r "../${package}.zip" .)
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: idasvg-plugin
+          path: dist/idasvg-*.zip
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip_path="dist/idasvg-${GITHUB_REF_NAME#v}.zip"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${zip_path}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${zip_path}" --generate-notes
+          fi

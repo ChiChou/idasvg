@@ -1,0 +1,34 @@
+{
+  "IDAMetadataDescriptorVersion": 1,
+  "plugin": {
+    "name": "idasvg",
+    "version": "0.1.0",
+    "entryPoint": "main.py",
+    "categories": [
+      "other"
+    ],
+    "idaVersions": [
+      "9.0",
+      "9.1",
+      "9.2",
+      "9.3",
+      "9.4"
+    ],
+    "description": "Export IDA graph view layouts to SVG",
+    "keywords": [
+      "graph",
+      "svg",
+      "export",
+      "reverse-engineering"
+    ],
+    "license": "MIT",
+    "urls": {
+      "repository": "https://github.com/chichou/idasvg"
+    },
+    "authors": [
+      {
+        "name": "chichou"
+      }
+    ]
+  }
+}

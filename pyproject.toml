@@ -1,0 +1,8 @@
+[project]
+name = "idasvg"
+version = "0.1.0"
+description = "IDA Pro plugin for exporting graph view layouts to SVG"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
