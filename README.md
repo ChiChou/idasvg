@@ -12,20 +12,19 @@ For release builds, prefer the Hex-Rays plugin manager, following the same
 installation style used by projects like Diaphora:
 
 ```sh
-hcli plugin install https://github.com/chichou/idasvg/releases/download/v<version>/idasvg-<version>.zip
+hcli plugin install https://github.com/chichou/idasvg/archive/refs/tags/v<version>.zip
 ```
 
-Tagged releases are built by GitHub Actions. The release zip contains
-`ida-plugin.json`, `main.py`, and the `idasvg_exporter/` package at its root, so
-the Hex-Rays plugin manager can install it directly.
+Tagged releases are validated by GitHub Actions and include `ida-plugin.json`,
+`idasvg.py`, and the `idasvg_exporter/` package, so the Hex-Rays plugin manager
+can install them directly.
 
-For local development or manual installs, copy `main.py` and the
-`idasvg_exporter/` package directory into IDA's user plugin directory, renaming
-`main.py` to `idasvg.py`:
+For local development or manual installs, copy `idasvg.py` and the
+`idasvg_exporter/` package directory into IDA's user plugin directory:
 
 ```sh
 mkdir -p ~/.idapro/plugins
-cp main.py ~/.idapro/plugins/idasvg.py
+cp idasvg.py ~/.idapro/plugins/idasvg.py
 cp -R idasvg_exporter ~/.idapro/plugins/
 ```
 
@@ -34,7 +33,7 @@ Common locations:
 - macOS/Linux: `~/.idapro/plugins/idasvg.py`
 - Windows: `%APPDATA%\Hex-Rays\IDA Pro\plugins\idasvg.py`
 
-Restart IDA after installing. During development, you can also load `main.py`
+Restart IDA after installing. During development, you can also load `idasvg.py`
 from `File > Script file...`.
 
 ## Use

@@ -57,7 +57,7 @@ jobs:
           fi
           package="idasvg-${version}"
           mkdir -p "dist/${package}"
-          cp ida-plugin.json main.py pyproject.toml README.md LICENSE example.svg "dist/${package}/"
+          cp ida-plugin.json idasvg.py pyproject.toml README.md LICENSE example.svg "dist/${package}/"
           cp -R idasvg_exporter "dist/${package}/"
           (cd "dist/${package}" && zip -r "../${package}.zip" .)
 

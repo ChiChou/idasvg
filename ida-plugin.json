@@ -3,7 +3,7 @@
   "plugin": {
     "name": "idasvg",
     "version": "0.1.0",
-    "entryPoint": "main.py",
+    "entryPoint": "idasvg.py",
     "categories": [
       "other"
     ],
@@ -27,7 +27,8 @@
     },
     "authors": [
       {
-        "name": "chichou"
+        "name": "chichou",
+        "email": "codecolorist@gmail.com"
       }
     ]
   }
