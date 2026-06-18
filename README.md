@@ -8,7 +8,8 @@ IDA Pro plugin for exporting the current function graph view as SVG.
 
 IDA SVG supports IDA Pro 9.x.
 
-For release builds, prefer the Hex-Rays plugin manager, following the same
+For release builds, prefer the Hex-Rays plugin manager via
+[hcli](https://hex-rays.com/blog/introducing-hcli), following the same
 installation style used by projects like Diaphora:
 
 ```sh
