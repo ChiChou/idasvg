@@ -167,11 +167,15 @@ def _block_lines_for_node(func, block, theme: Theme) -> list[Line]:
     if block.start_ea != func.start_ea:
         return lines
 
-    var_lines = stack_variable_lines(func.start_ea, func.end_ea, theme)
+    var_lines = stack_variable_lines(func, func.start_ea, func.end_ea, theme)
     if not var_lines:
         return lines
     if lines:
-        return [lines[0], []] + var_lines + [[]] + lines[1:]
+        function_name = ida_name.get_ea_name(func.start_ea)
+        first_line = "".join(span.text for span in lines[0])
+        if function_name and first_line == function_name:
+            return [lines[0], []] + var_lines + [[]] + lines[1:]
+        return var_lines + [[]] + lines
     return var_lines + [[]]
 
 

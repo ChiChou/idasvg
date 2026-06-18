@@ -10,8 +10,10 @@ import tempfile
 import ida_kernwin
 import ida_lines
 import ida_bytes
+import ida_frame
 import ida_idaapi
 import ida_name
+import ida_typeinf
 import idc
 
 from .theme import Theme
@@ -26,7 +28,7 @@ class TextSpan:
 Line = list[TextSpan]
 _ADDRESS_PREFIX_RE = re.compile(r"^\s*[0-9A-Fa-f]{8,16}\s+")
 _STACK_VAR_RE = re.compile(r"^\s*([A-Za-z_.$?][\w.$?@]*)\s*=\s*(-?(?:0x[0-9A-Fa-f]+|\d+))\s*$")
-_STACK_NAME_RE = re.compile(r"^(?:var|arg)_[0-9A-Fa-f]+$")
+_STACK_NAME_RE = re.compile(r"^(?:var|arg)_[\w.$?@]+$")
 
 
 def split_tagged_line(line: str, theme: Theme) -> Line:
@@ -88,7 +90,51 @@ def _var_line(name: str, value: str, theme: Theme) -> Line:
     ]
 
 
-def stack_variable_lines(start_ea: int, end_ea: int, theme: Theme) -> list[Line]:
+def _format_stack_offset(value: int) -> str:
+    if value == 0:
+        return "0"
+    prefix = "-" if value < 0 else ""
+    magnitude = abs(value)
+    if magnitude < 10:
+        return "%s%d" % (prefix, magnitude)
+    return "%s0x%X" % (prefix, magnitude)
+
+
+def _frame_variable_lines(func, theme: Theme) -> list[Line]:
+    try:
+        frame_tif = ida_typeinf.tinfo_t()
+        if not frame_tif.get_func_frame(func):
+            return []
+        udt = ida_typeinf.udt_type_data_t()
+        if not frame_tif.get_udt_details(udt):
+            return []
+    except Exception:
+        return []
+
+    result: list[Line] = []
+    seen: set[str] = set()
+    for idx in range(udt.size()):
+        member = udt.at(idx)
+        name = str(member.name)
+        if not name or name in seen or not _STACK_NAME_RE.match(name):
+            continue
+        if member.is_special_member() or member.is_retaddr() or member.is_savregs():
+            continue
+        try:
+            frame_offset = int(member.offset // 8)
+            value = -int(ida_frame.lvar_off(func, frame_offset))
+        except Exception:
+            continue
+        seen.add(name)
+        result.append(_var_line(name, _format_stack_offset(value), theme))
+    return result
+
+
+def stack_variable_lines(func, start_ea: int, end_ea: int, theme: Theme) -> list[Line]:
+    frame_lines = _frame_variable_lines(func, theme)
+    if frame_lines:
+        return frame_lines
+
     result: list[Line] = []
     variables: list[tuple[str, str]] = []
     seen: set[str] = set()
